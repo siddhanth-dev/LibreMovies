@@ -1,5 +1,11 @@
 # LibreMovies
 
+![Java](https://img.shields.io/badge/Java-17-ED8B00)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.8-6DB33F)
+![MySQL](https://img.shields.io/badge/MySQL-8-4479A1)
+![Maven](https://img.shields.io/badge/Maven-Build-C71A36)
+![License](https://img.shields.io/badge/License-MIT-blue)
+
 A full-stack movie library management application built with Java and Spring Boot. LibreMovies allows users to create, organize and manage personal movie collections through a secure, account-based platform with role-based administrative functionality.
 
 ## Features
