@@ -27,7 +27,7 @@
 
         <div class="form-group">
             <label>Year</label>
-            <input type="number" th:field="*{year}" required>
+            <input type="number" min="1900" th:field="*{year}" required>
         </div>
 
         <button type="submit" class="btn-login">Update Movie</button>

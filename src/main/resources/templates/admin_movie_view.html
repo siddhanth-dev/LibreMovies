@@ -27,9 +27,17 @@
             <td th:text="${movie.director}"></td>
             <td th:text="${movie.year}"></td>
             <td>
-                <a th:href="@{'/admin/movies/delete/' + ${movie.id}}"
-                   onclick="return confirm('Delete this movie from user\'s library?')"
-                   class="btn" style="background: #dc2626; color: white;">Delete</a>
+                <form th:action="@{/admin/movies/delete/{id}(id=${movie.id})}"
+      method="post"
+      style="display: inline; margin: 0;"
+      onsubmit="return confirm('Delete this movie from the user library?')">
+
+    <button type="submit" class="btn"
+            style="background: #dc2626; color: white;">
+        Delete
+    </button>
+
+</form>
             </td>
         </tr>
         <tr th:if="${#lists.isEmpty(movies)}">

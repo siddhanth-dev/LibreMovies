@@ -1,17 +1,39 @@
-# Ignore target folder (compiled files)
+# Maven build artifacts
 target/
+*.jar
+*.war
+*.class
 
-# Ignore IDE files (e.g., IntelliJ, VS Code)
+# IDE configuration
 .idea/
 .vscode/
+.settings/
+.project
+.classpath
+*.iml
 
-# Ignore system files (Mac/Linux/Windows specific)
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+application-local.properties
+application-local.yml
+application-local.yaml
+
+# Database backups
+*.sql
+*.dump
+!src/main/resources/**/*.sql
+
+# Logs
+*.log
+logs/
+
+# Operating system files
 .DS_Store
 Thumbs.db
 
-# Ignore JAR files
-*.jar
-*.war
-
-# Ignore Maven wrapper files
-.mvn/
+# Temporary files
+*.tmp
+*.swp
+*.bak

@@ -13,7 +13,10 @@ public class RegistrationController {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public RegistrationController(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public RegistrationController(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder) {
+
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
@@ -25,17 +28,35 @@ public class RegistrationController {
     }
 
     @PostMapping("/signup")
-    public String signupSubmit(@ModelAttribute User user) {
+    public String signupSubmit(@ModelAttribute User input) {
 
-        if (userRepository.findByUsername(user.getUsername()).isPresent()) {
+        if (input.getUsername() == null
+                || input.getUsername().isBlank()
+                || input.getFullName() == null
+                || input.getFullName().isBlank()
+                || input.getEmail() == null
+                || input.getEmail().isBlank()
+                || input.getPassword() == null
+                || input.getPassword().length() < 8
+                || input.getPassword().getBytes(
+                    java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+
+            return "redirect:/signup?error=invalid_input";
+        }
+
+        String username = input.getUsername().trim();
+
+        if (userRepository.findByUsername(username).isPresent()) {
             return "redirect:/login?error=already_registered";
         }
 
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
+        User user = new User();
 
-        if (user.getRole() == null || user.getRole().isEmpty()) {
-            user.setRole("USER");
-        }
+        user.setUsername(username);
+        user.setFullName(input.getFullName().trim());
+        user.setEmail(input.getEmail().trim());
+        user.setPassword(passwordEncoder.encode(input.getPassword()));
+        user.setRole("USER");
 
         userRepository.save(user);
 

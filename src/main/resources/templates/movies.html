@@ -13,7 +13,12 @@
         <span>Welcome, <b sec:authentication="name">User</b></span>
         <div style="display: flex; gap: 10px;">
         <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/users}" class="btn" style="background: rgb(174, 0, 0); color: white;">Manage Users</a>
-        <a th:href="@{/logout}" class="btn" style="background: rgb(128, 0, 0); color: white; border: none;">Logout</a>
+<form th:action="@{/logout}" method="post" style="margin: 0;">
+    <button type="submit" class="btn"
+            style="background: rgb(128, 0, 0); color: white; border: none;">
+        Logout
+    </button>
+</form>
     </div>
     </div>
 
@@ -58,9 +63,13 @@
                 <a class="btn"
                    th:href="@{'/movies/edit/' + ${movie.id}}">Edit</a>
 
-                <a class="btn"
-                   th:href="@{'/movies/delete/' + ${movie.id}}"
-                   onclick="return confirm('Delete this movie?')">Delete</a>
+               <form th:action="@{/movies/delete/{id}(id=${movie.id})}"
+      method="post"
+      style="display: inline; margin: 0;"
+      onsubmit="return confirm('Delete this movie?')">
+
+    <button type="submit" class="btn">Delete</button>
+</form>
             </td>
         </tr>
 

@@ -4,54 +4,81 @@ import com.mvlb.libremovie.entity.Movie;
 import com.mvlb.libremovie.entity.User;
 import com.mvlb.libremovie.repository.MovieRepository;
 import com.mvlb.libremovie.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class MovieService {
 
-    @Autowired
-    private MovieRepository movieRepository;
-    
-    @Autowired
-    private UserRepository userRepository;
+    private final MovieRepository movieRepository;
+    private final UserRepository userRepository;
 
-    // 1. Get Movies (Only for the logged-in user)
-    public Page<Movie> getPaginatedMovies(int page, int size, String username) {
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("User not found: " + username));
-        
-        // Page - 1 because database pages start at 0, but your URL starts at 1
-        return movieRepository.findByUser(user, PageRequest.of(page - 1, size));
+    public MovieService(MovieRepository movieRepository,
+                        UserRepository userRepository) {
+        this.movieRepository = movieRepository;
+        this.userRepository = userRepository;
     }
 
-    // 2. Search Movies (Only for the logged-in user)
+    private User getUser(String username) {
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED, "User not found"));
+    }
+
+    public Page<Movie> getPaginatedMovies(
+            int page, int size, String username) {
+
+        User user = getUser(username);
+
+        return movieRepository.findByUser(
+                user, PageRequest.of(Math.max(page, 1) - 1, size));
+    }
+
     public List<Movie> searchMovies(String keyword, String username) {
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("User not found: " + username));
-        
-        return movieRepository.findByUserAndTitleContainingIgnoreCase(user, keyword);
+        return movieRepository.findByUserAndTitleContainingIgnoreCase(
+                getUser(username), keyword);
     }
 
-    // 3. Save Movie (Attach the user before saving)
-    public void save(Movie movie, String username) {
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("User not found: " + username));
-        
-        movie.setUser(user); 
+    public Movie getMovieById(Long id, String username) {
+        return movieRepository.findByIdAndUser(id, getUser(username))
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Movie not found"));
+    }
+
+    @Transactional
+    public void createMovie(Movie input, String username) {
+        Movie movie = new Movie();
+
+        movie.setTitle(input.getTitle());
+        movie.setGenre(input.getGenre());
+        movie.setDirector(input.getDirector());
+        movie.setYear(input.getYear());
+        movie.setUser(getUser(username));
+
         movieRepository.save(movie);
     }
-    
-    public Movie getMovieById(Long id) {
-        Optional<Movie> optional = movieRepository.findById(id);
-        return optional.orElse(null);
+
+    @Transactional
+    public void updateMovie(Long id, Movie input, String username) {
+        Movie movie = getMovieById(id, username);
+
+        movie.setTitle(input.getTitle());
+        movie.setGenre(input.getGenre());
+        movie.setDirector(input.getDirector());
+        movie.setYear(input.getYear());
+
+        movieRepository.save(movie);
     }
 
-    public void delete(Long id) {
-        movieRepository.deleteById(id);
+    @Transactional
+    public void deleteMovie(Long id, String username) {
+        Movie movie = getMovieById(id, username);
+        movieRepository.delete(movie);
     }
 }

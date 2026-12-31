@@ -11,17 +11,29 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 public class DataInitializer {
 
     @Bean
-    public CommandLineRunner createAdminUser(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public CommandLineRunner createAdminUser(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder) {
+
         return args -> {
-            if (userRepository.findByUsername("admin").isEmpty()) {
+            String username = System.getenv("ADMIN_USERNAME");
+            String password = System.getenv("ADMIN_PASSWORD");
+
+            if (username == null || username.isBlank()
+                    || password == null || password.isBlank()) {
+                return;
+            }
+
+            if (userRepository.findByUsername(username).isEmpty()) {
                 User admin = new User();
-                admin.setUsername("admin");
-                admin.setPassword(passwordEncoder.encode("admin123")); 
+                admin.setUsername(username);
+                admin.setPassword(passwordEncoder.encode(password));
                 admin.setRole("ADMIN");
-                admin.setFullName("Admin User"); 
+                admin.setFullName("Admin User");
                 admin.setEmail("admin@example.com");
+
                 userRepository.save(admin);
-                System.out.println(" SUPER ADMIN CREATED: Username: 'admin', Password: 'admin123'");
+                System.out.println("Administrator account created.");
             }
         };
     }
